@@ -51,6 +51,9 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 #login{max-width:360px;margin:18vh auto;padding:0 20px}
 .hide{display:none!important}
+.newbar{position:sticky;top:62px;z-index:9;display:flex;gap:10px;align-items:center;background:var(--sale);color:#1b3555;border-radius:16px;padding:10px 12px 10px 16px;margin:10px 0;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:nb .5s ease}
+@keyframes nb{from{transform:translateY(-8px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.newbar{animation:none}}
 </style>
 </head>
 <body>
@@ -62,9 +65,10 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 </section>
 
 <div id="app" class="hide">
-<div class="top"><div class="wrap"><h1>JUMERS HOUSE ✱ ແອດມິນ</h1><button class="btn" onclick="logout()">ອອກ</button></div></div>
+<div class="top"><div class="wrap"><h1>JUMERS HOUSE ✱ ແອດມິນ</h1><button class="btn alt" id="bell" onclick="enableNotif()" aria-label="ເປີດສຽງ ແລະ ແຈ້ງເຕືອນອໍເດີໃໝ່" style="padding:10px 14px">🔔</button><button class="btn" onclick="logout()">ອອກ</button></div></div>
 <div class="wrap">
-  <div class="tabs"><button class="tab on" onclick="tab('dash',this)">ພາບລວມ</button><button class="tab" onclick="tab('prod',this)">ສິນຄ້າ</button><button class="tab" onclick="tab('sale',this)">ໂປຣໂມຊັ່ນ</button><button class="tab" onclick="tab('ord',this)">ອໍເດີ</button><button class="tab" onclick="tab('cp',this)">ໂຄ້ດສ່ວນຫຼຸດ</button><button class="tab" onclick="tab('set',this)">ຕັ້ງຄ່າຮ້ານ</button></div>
+  <div id="newbar" class="newbar hide" role="status" aria-live="polite"><span class="grow"></span><button class="btn" onclick="goOrders()">ເບິ່ງ</button></div>
+  <div class="tabs"><button class="tab on" onclick="tab('dash',this)">ພາບລວມ</button><button class="tab" onclick="tab('prod',this)">ສິນຄ້າ</button><button class="tab" onclick="tab('sale',this)">ໂປຣໂມຊັ່ນ</button><button class="tab" id="tab-ord" onclick="tab('ord',this)">ອໍເດີ</button><button class="tab" onclick="tab('cp',this)">ໂຄ້ດສ່ວນຫຼຸດ</button><button class="tab" onclick="tab('set',this)">ຕັ້ງຄ່າຮ້ານ</button></div>
   <div id="v-dash"></div>
   <div id="v-prod" class="hide">
     <div style="display:flex;gap:8px"><input id="ps" placeholder="ຄົ້ນຫາສິນຄ້າ / ບາໂຄດ…" oninput="drawProd()"><button class="btn alt" style="flex:none" onclick="editProd()">+ ເພີ່ມສິນຄ້າ</button></div>
@@ -131,16 +135,48 @@ async function login(){
   const d=await r.json();
   if(!d.access_token){const m=d.error_description||d.msg||d.message||d.error||'';
    return toast(/not confirmed/i.test(m)?'ອີເມວຍັງບໍ່ຢືນຢັນ: ໃນ Supabase ເປີດຜູ້ໃຊ້ ແລ້ວກົດ Confirm':/invalid login/i.test(m)?'ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກ (ຫຼື ຍັງບໍ່ໄດ້ສ້າງຜູ້ໃຊ້ໃນ Supabase)':'ເຂົ້າລະບົບບໍ່ໄດ້: '+m)}
-  tok=d.access_token;localStorage.setItem('jh_tok',tok);start()
+  tok=d.access_token;localStorage.setItem('jh_tok',tok);if(d.refresh_token)localStorage.setItem('jh_rt',d.refresh_token);start()
  }catch(e){toast('ເຊື່ອມຕໍ່ Supabase ບໍ່ໄດ້: ກວດອິນເຕີເນັດ')}}
-function logout(){tok='';localStorage.removeItem('jh_tok');location.reload()}
-async function load(){
+function logout(){tok='';localStorage.removeItem('jh_tok');localStorage.removeItem('jh_rt');location.reload()}
+async function refreshTok(){const rt=localStorage.getItem('jh_rt');if(!rt)return false;
+ try{const r=await fetch(CFG.SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CFG.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});const d=await r.json();
+  if(!d.access_token)return false;tok=d.access_token;localStorage.setItem('jh_tok',tok);if(d.refresh_token)localStorage.setItem('jh_rt',d.refresh_token);return true}catch(e){return false}}
+async function load(rtry){
  const [a,b]=await Promise.all([api('/rest/v1/products?order=id.desc'),api('/rest/v1/orders?order=created_at.desc&limit=3000')]);
- if(a.status===401||b.status===401)return logout();
+ if(a.status===401||b.status===401){if(!rtry&&await refreshTok())return load(true);return logout()}
  P=await a.json();O=await b.json();try{const d=await (await api('/rest/v1/settings?key=eq.shop')).json();S=(d[0]&&d[0].value)||{}}catch(e){}if(S.cats&&S.cats.length){CATS.length=0;CATS.push(...S.cats)}try{const c=await (await api('/rest/v1/coupons?order=created_at.desc')).json();C=Array.isArray(c)?c:[]}catch(e){C=[]}drawAll();drawSet()}
-async function start(){$('login').classList.add('hide');$('app').classList.remove('hide');$('f-cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');try{await load()}catch(e){toast('ເຊື່ອມຕໍ່ Supabase ບໍ່ໄດ້')}}
+async function start(){$('login').classList.add('hide');$('app').classList.remove('hide');$('f-cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');try{await load()}catch(e){toast('ເຊື່ອມຕໍ່ Supabase ບໍ່ໄດ້')}startPoll()}
 function tab(n,el){['dash','prod','sale','ord','cp','set'].forEach(v=>$('v-'+v).classList.toggle('hide',v!==n));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===el))}
-function drawAll(){drawDash();drawProd();drawSale();drawOrd();drawCp()}
+function drawAll(){drawDash();drawProd();drawSale();drawOrd();drawCp();badges();drawNew()}
+/* ===== ແຈ້ງເຕືອນອໍເດີໃໝ່ ===== */
+let seen=+localStorage.getItem('jh_seen')||0,pollT,tokT,AC;
+const maxId=()=>O.reduce((m,o)=>Math.max(m,+o.id||0),0);
+function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+addEventListener('pointerdown',unlock,{once:true});
+function ding(){try{unlock();[880,1175,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.18;o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.start(t);o.stop(t+.32)})}catch(e){}}
+async function enableNotif(){unlock();ding();let m='ເປີດສຽງແຈ້ງເຕືອນແລ້ວ ✓ (ຕ້ອງເປີດໜ້ານີ້ຄ້າງໄວ້)';
+ if('Notification' in window){try{const p=await Notification.requestPermission();if(p!=='granted')m+=' · ເບຣາວເຊີບໍ່ອະນຸຍາດ popup'}catch(e){}}toast(m)}
+function badges(){const n=O.filter(o=>o.status==='pending').length;$('tab-ord').innerHTML='ອໍເດີ'+(n?` <span class="pill">${n}</span>`:'')}
+function drawNew(){
+ const n=O.filter(o=>+o.id>seen),b=$('newbar');b.classList.toggle('hide',!n.length);
+ if(n.length){const l=n.reduce((a,o)=>+o.id>+a.id?o:a);b.firstElementChild.textContent=`🔔 ມີອໍເດີໃໝ່ ${n.length} ລາຍການ · ລ່າສຸດ: ${l.name||''} ฿${fmt(l.total)}`}
+ document.title=(n.length?`(${n.length}) 🔔 `:'')+'Jumers House – ແອດມິນ'}
+function ack(){seen=maxId();try{localStorage.setItem('jh_seen',seen)}catch(e){}drawNew()}
+function goOrders(){tab('ord',document.querySelectorAll('.tab')[3]);ack();scrollTo(0,0)}
+function alertNew(fresh){
+ const l=fresh.reduce((a,o)=>+o.id>+a.id?o:a);ding();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ toast(`🔔 ອໍເດີໃໝ່ ${l.name||''} ฿${fmt(l.total)}`);
+ if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Jumers House: ອໍເດີໃໝ່',{body:`${l.name||''} · ฿${fmt(l.total)} (${fresh.length} ລາຍການ)`,tag:'jh-order'})}catch(e){}}}
+async function poll(){
+ if(!tok)return;
+ try{const r=await api('/rest/v1/orders?select=id&order=id.desc&limit=1');
+  if(r.status===401){if(!(await refreshTok()))logout();return}
+  const d=await r.json(),top=Array.isArray(d)&&d[0]?+d[0].id:0,before=maxId();
+  if(top>before){await load();const fresh=O.filter(o=>+o.id>before);if(fresh.length)alertNew(fresh)}}catch(e){}}
+function startPoll(){
+ try{if(localStorage.getItem('jh_seen')===null){seen=maxId();localStorage.setItem('jh_seen',seen);drawNew()}}catch(e){}
+ clearInterval(pollT);clearInterval(tokT);pollT=setInterval(poll,15000);tokT=setInterval(refreshTok,40*60*1000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 const th=(u,e='✱')=>`<div class="th" style="${u?`background-image:url('${u}')`:''}">${u?'':e}</div>`;
 let wkOff=0;
 const wkStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
