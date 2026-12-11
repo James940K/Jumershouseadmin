@@ -67,6 +67,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 <div id="app" class="hide">
 <div class="top"><div class="wrap"><h1>JUMERS HOUSE ✱ ແອດມິນ</h1><button class="btn alt" id="bell" onclick="enableNotif()" aria-label="ເປີດສຽງ ແລະ ແຈ້ງເຕືອນອໍເດີໃໝ່" style="padding:10px 14px">🔔</button><button class="btn" onclick="logout()">ອອກ</button></div></div>
 <div class="wrap">
+  <div id="cvbar" class="box hide" style="border:2px solid var(--sale)"></div>
   <div id="newbar" class="newbar hide" role="status" aria-live="polite"><span class="grow"></span><button class="btn" onclick="goOrders()">ເບິ່ງ</button></div>
   <div class="tabs"><button class="tab on" onclick="tab('dash',this)">ພາບລວມ</button><button class="tab" onclick="tab('prod',this)">ສິນຄ້າ</button><button class="tab" onclick="tab('sale',this)">ໂປຣໂມຊັ່ນ</button><button class="tab" id="tab-ord" onclick="tab('ord',this)">ອໍເດີ</button><button class="tab" onclick="tab('cp',this)">ໂຄ້ດສ່ວນຫຼຸດ</button><button class="tab" onclick="tab('set',this)">ຕັ້ງຄ່າຮ້ານ</button></div>
   <div id="v-dash"></div>
@@ -78,7 +79,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
   <div id="v-cp" class="hide"><div class="box"><b>ສ້າງໂຄ້ດສ່ວນຫຼຸດໃໝ່</b>
   <p class="mute">ໃຊ້ໄດ້ສະເພາະສິນຄ້າທີ່ບໍ່ໄດ້ຕັ້ງລາຄາຫຼຸດ</p>
   <label>ໂຄ້ດ (ເຊັ່ນ JUMERS10)</label><input id="c-code" autocapitalize="characters" autocomplete="off">
-  <div class="two"><div><label>ປະເພດ</label><select id="c-type"><option value="percent">ເປີເຊັນ (%)</option><option value="fixed">ຈຳນວນເງິນ (BAHT)</option></select></div><div><label>ມູນຄ່າ</label><input id="c-val" type="number" inputmode="decimal"></div></div>
+  <div class="two"><div><label>ປະເພດ</label><select id="c-type"><option value="percent">ເປີເຊັນ (%)</option><option value="fixed">ຈຳນວນເງິນ (KIP)</option></select></div><div><label>ມູນຄ່າ</label><input id="c-val" type="number" inputmode="decimal"></div></div>
   <div class="two"><div><label>ວັນໝົດອາຍຸ (ເປົ່າ = ບໍ່ໝົດ)</label><input id="c-exp" type="date"></div><div><label>ຈຳກັດຈຳນວນຄັ້ງ (ເປົ່າ = ບໍ່ຈຳກັດ)</label><input id="c-max" type="number" inputmode="numeric"></div></div>
   <button class="btn" style="width:100%;margin-top:14px" onclick="saveCp()">ສ້າງໂຄ້ດ</button></div>
   <div class="box" id="cplist"></div></div>
@@ -86,9 +87,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
   <h2 style="font-size:20px">ບັນຊີຮັບເງິນ</h2>
   <label>ບັນຊີ KIP (ທະນາຄານ / ເລກບັນຊີ / ຊື່ເຈົ້າຂອງ)</label><textarea id="s-kacc" rows="3"></textarea>
   <label>ຮູບ QR ສຳລັບ KIP</label><div id="s-kip_qr"></div><input type="file" accept="image/*" onchange="upQR('kip_qr',this)">
-  <label>ບັນຊີ BAHT / THB (ທະນາຄານ / ເລກບັນຊີ / ຊື່ເຈົ້າຂອງ)</label><textarea id="s-tacc" rows="3"></textarea>
-  <label>ຮູບ QR ສຳລັບ BAHT</label><div id="s-thb_qr"></div><input type="file" accept="image/*" onchange="upQR('thb_qr',this)">
-  <label>ອັດຕາແລກປ່ຽນ: 1 BAHT = ? KIP</label><input id="s-rate" type="number" inputmode="decimal">
+  <label>ອັດຕາແລກປ່ຽນ: 1 BAHT = ? KIP <span class="mute">(ໃຊ້ແປງລາຄາເກົ່າ ແລະ ຍອດຂາຍເກົ່າທີ່ເປັນ BAHT ເທົ່ານັ້ນ)</span></label><input id="s-rate" type="number" inputmode="decimal">
   <label>ບໍລິການຂົນສົ່ງ (ແຍກດ້ວຍ ,)</label><input id="s-car">
   <label>ໝວດສິນຄ້າ (ແຍກດ້ວຍ , · ເຮັດເປັນແຖບໃນໜ້າຮ້ານ ຕາມລຳດັບນີ້)</label><textarea id="s-cats" rows="3"></textarea>
   <button class="btn" style="width:100%;margin-top:16px" onclick="saveSet()">ບັນທຶກການຕັ້ງຄ່າ</button>
@@ -103,8 +102,8 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 <div class="modal" id="m-prod" onclick="if(event.target===this)this.classList.remove('on')"><div class="panel">
   <h2 id="mt" style="font-size:24px">ເພີ່ມສິນຄ້າ</h2>
   <label>ຊື່ສິນຄ້າ</label><input id="f-name">
-  <div class="two"><div><label>ລາຄາ (BAHT)</label><input id="f-price" type="number" inputmode="decimal"></div><div><label>ລາຄາຫຼຸດ (SALE)</label><input id="f-sale" type="number" inputmode="decimal"></div></div>
-  <div class="two"><div><label>ຕົ້ນທຶນ (BAHT)</label><input id="f-cost" type="number" inputmode="decimal"></div><div><label>ສະຕ໊ອກລວມ (ເປົ່າ = ບໍ່ຈຳກັດ)</label><input id="f-stock" type="number" inputmode="numeric"></div></div>
+  <div class="two"><div><label>ລາຄາ (KIP)</label><input id="f-price" type="number" inputmode="decimal"></div><div><label>ລາຄາຫຼຸດ (SALE)</label><input id="f-sale" type="number" inputmode="decimal"></div></div>
+  <div class="two"><div><label>ຕົ້ນທຶນ (KIP)</label><input id="f-cost" type="number" inputmode="decimal"></div><div><label>ສະຕ໊ອກລວມ (ເປົ່າ = ບໍ່ຈຳກັດ)</label><input id="f-stock" type="number" inputmode="numeric"></div></div>
   <div class="two"><div><label>ໝວດໝູ່</label><select id="f-cat"></select></div><div><label>ບາໂຄດ</label><input id="f-bar"></div></div>
   <label>ສີ (ແຍກດ້ວຍ , ເຊັ່ນ ຂາວ, ດຳ)</label><input id="f-colors" oninput="drawColorImgs();drawV()">
   <label>ໄຊສ໌ (ແຍກດ້ວຍ , ເຊັ່ນ S, M, L)</label><input id="f-sizes" oninput="drawV()">
@@ -126,6 +125,32 @@ const CATS=['ເສື້ອ','ເສື້ອແຂນຍາວ','ໂສ້ງ/
 const ST=[['pending','ລໍຖ້າຢືນຢັນ'],['packing','ກຳລັງແພັກ'],['shipped','ຈັດສົ່ງແລ້ວ'],['done','ສຳເລັດ']];
 const $=id=>document.getElementById(id),fmt=n=>Math.round(+n||0).toLocaleString('en-US');
 let C=[],S={},tok=localStorage.getItem('jh_tok')||'',P=[],O=[],cur=null,imgs=[],cimgs={};
+/* ===== ລາຄາເປັນ KIP: S.price_unit==='KIP' = ຖານຂໍ້ມູນເກັບເປັນ KIP ແລ້ວ; ຖ້າບໍ່ແມ່ນ = ຍັງເປັນ BAHT (ສະແດງ ×ອັດຕາ ໃຫ້ເປັນ KIP) ===== */
+const isK=()=>S.price_unit==='KIP',rt=()=>+S.rate||700,kp=v=>v==null||v===''?v:(isK()?+v:+v*rt()),K=n=>fmt(n)+' KIP';
+const unitK=o=>+o.rate===1||(o.items||[]).some(i=>i&&i.u==='K');
+function needK(){toast('ກະລຸນາກົດ "ແປງເປັນ KIP" ຢູ່ເທິງສຸດກ່ອນ ຈຶ່ງແກ້ໄຂລາຄາໄດ້');scrollTo(0,0)}
+async function pushSettings(){const r=await api('/rest/v1/settings',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({key:'shop',value:S})});return r.ok}
+function cvBar(){const b=$('cvbar');b.classList.toggle('hide',isK());if(isK())return;
+ b.innerHTML=`<b>⚠️ ລາຄາໃນລະບົບຍັງເປັນ BAHT</b><p class="mute" style="margin:6px 0">ກົດປຸ່ມລຸ່ມນີ້ເທື່ອດຽວ ເພື່ອແປງລາຄາ · ລາຄາຫຼຸດ · ຕົ້ນທຶນ ແລະ ໂຄ້ດສ່ວນຫຼຸດແບບຈຳນວນເງິນ ທັງໝົດເປັນ KIP (1 BAHT = ${fmt(S.price_backup?S.price_backup.rate:rt())} KIP) ແລ້ວໜ້າຮ້ານຈະສະແດງເປັນ KIP ອັນດຽວ. ກ່ອນແປງ ການແກ້ໄຂລາຄາຖືກປິດໄວ້. ແປງແລ້ວແກ້ຕົວເລກເປັນ KIP ໄດ້ເລີຍ.</p><button class="btn alt" id="cvBtn" style="width:100%" onclick="convertToKip()">ແປງເປັນ KIP ທັງໝົດ</button>`}
+async function convertToKip(){
+ if(isK())return;
+ const r0=S.price_backup?+S.price_backup.rate:rt();
+ if(!confirm(`ແປງລາຄາ ລາຄາຫຼຸດ ຕົ້ນທຶນ ແລະ ໂຄ້ດສ່ວນຫຼຸດແບບຈຳນວນເງິນ ທັງໝົດຈາກ BAHT ເປັນ KIP ດ້ວຍອັດຕາ 1 BAHT = ${fmt(r0)} KIP ?\n\nເຮັດຄັ້ງດຽວ · ຢ່າປິດໜ້ານີ້ຈົນກວ່າຈະສຳເລັດ`))return;
+ const btn=$('cvBtn');if(btn)btn.disabled=true;
+ try{
+  if(!S.price_backup){ /* ເກັບລາຄາເກົ່າໄວ້ກ່ອນ: ຖ້າຂັດຂ້ອງກາງທາງ ກົດແປງໃໝ່ຈະຄິດຈາກຄ່າເກົ່າ ບໍ່ແປງຊ້ຳ */
+   S.price_backup={rate:rt(),p:{},c:{}};P.forEach(x=>S.price_backup.p[x.id]=[x.price,x.sale_price,x.cost]);C.forEach(x=>{if(x.type==='fixed')S.price_backup.c[x.code]=x.value});
+   if(!await pushSettings()){delete S.price_backup;throw 'ບັນທຶກສຳຮອງບໍ່ສຳເລັດ'}}
+  const bk=S.price_backup,rr=+bk.rate||700,cv=v=>v==null?null:Math.round(+v*rr);
+  const ids=Object.keys(bk.p).sort((a,b)=>cv(bk.p[b][0])-cv(bk.p[a][0])); /* ແພງສຸດກ່ອນ: ຖ້າຕົວເລກໃຫຍ່ເກີນຄໍລຳ ຈະຜິດພາດຕັ້ງແຕ່ອັນທຳອິດ */
+  let n=0;
+  for(const id of ids){const[pr,sa,co]=bk.p[id];toast(`ກຳລັງແປງ ${++n}/${ids.length}…`);
+   const r=await api('/rest/v1/products?id=eq.'+id,{method:'PATCH',body:JSON.stringify({price:cv(pr),sale_price:cv(sa),cost:cv(co)})});
+   if(!r.ok)throw 'ສິນຄ້າ #'+id+': '+(await r.text()).slice(0,80)}
+  for(const code of Object.keys(bk.c)){const r=await api('/rest/v1/coupons?code=eq.'+encodeURIComponent(code),{method:'PATCH',body:JSON.stringify({value:cv(bk.c[code])})});if(!r.ok)throw 'ໂຄ້ດ '+code}
+  S.price_unit='KIP';delete S.price_backup;if(!await pushSettings())throw 'ບັນທຶກສະຖານະບໍ່ສຳເລັດ';
+  toast('ແປງເປັນ KIP ສຳເລັດ ✓');await load()
+ }catch(e){toast('ແປງບໍ່ສຳເລັດ: '+(typeof e==='string'?e:'ກວດອິນເຕີເນັດ')+' · ກົດແປງອີກຄັ້ງໄດ້ (ບໍ່ແປງຊ້ຳ)');if(btn)btn.disabled=false}}
 const api=(p,o={})=>fetch(CFG.SB_URL+p,{...o,headers:{apikey:CFG.SB_KEY,...(tok?{Authorization:'Bearer '+tok}:{}),'Content-Type':'application/json',...(o.headers||{})}});
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),4000)}
 async function login(){
@@ -147,7 +172,7 @@ async function load(rtry){
  P=await a.json();O=await b.json();try{const d=await (await api('/rest/v1/settings?key=eq.shop')).json();S=(d[0]&&d[0].value)||{}}catch(e){}if(S.cats&&S.cats.length){CATS.length=0;CATS.push(...S.cats)}try{const c=await (await api('/rest/v1/coupons?order=created_at.desc')).json();C=Array.isArray(c)?c:[]}catch(e){C=[]}drawAll();drawSet()}
 async function start(){$('login').classList.add('hide');$('app').classList.remove('hide');$('f-cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');try{await load()}catch(e){toast('ເຊື່ອມຕໍ່ Supabase ບໍ່ໄດ້')}startPoll()}
 function tab(n,el){['dash','prod','sale','ord','cp','set'].forEach(v=>$('v-'+v).classList.toggle('hide',v!==n));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===el))}
-function drawAll(){drawDash();drawProd();drawSale();drawOrd();drawCp();badges();drawNew()}
+function drawAll(){cvBar();drawDash();drawProd();drawSale();drawOrd();drawCp();badges();drawNew()}
 /* ===== ແຈ້ງເຕືອນອໍເດີໃໝ່ ===== */
 let seen=+localStorage.getItem('jh_seen')||0,pollT,tokT,AC;
 const maxId=()=>O.reduce((m,o)=>Math.max(m,+o.id||0),0);
@@ -159,14 +184,14 @@ async function enableNotif(){unlock();ding();let m='ເປີດສຽງແຈ�
 function badges(){const n=O.filter(o=>o.status==='pending').length;$('tab-ord').innerHTML='ອໍເດີ'+(n?` <span class="pill">${n}</span>`:'')}
 function drawNew(){
  const n=O.filter(o=>+o.id>seen),b=$('newbar');b.classList.toggle('hide',!n.length);
- if(n.length){const l=n.reduce((a,o)=>+o.id>+a.id?o:a);b.firstElementChild.textContent=`🔔 ມີອໍເດີໃໝ່ ${n.length} ລາຍການ · ລ່າສຸດ: ${l.name||''} ฿${fmt(l.total)}`}
+ if(n.length){const l=n.reduce((a,o)=>+o.id>+a.id?o:a);b.firstElementChild.textContent=`🔔 ມີອໍເດີໃໝ່ ${n.length} ລາຍການ · ລ່າສຸດ: ${l.name||''} ${K(kipOf(l))}`}
  document.title=(n.length?`(${n.length}) 🔔 `:'')+'Jumers House – ແອດມິນ'}
 function ack(){seen=maxId();try{localStorage.setItem('jh_seen',seen)}catch(e){}drawNew()}
 function goOrders(){tab('ord',document.querySelectorAll('.tab')[3]);ack();scrollTo(0,0)}
 function alertNew(fresh){
  const l=fresh.reduce((a,o)=>+o.id>+a.id?o:a);ding();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
- toast(`🔔 ອໍເດີໃໝ່ ${l.name||''} ฿${fmt(l.total)}`);
- if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Jumers House: ອໍເດີໃໝ່',{body:`${l.name||''} · ฿${fmt(l.total)} (${fresh.length} ລາຍການ)`,tag:'jh-order'})}catch(e){}}}
+ toast(`🔔 ອໍເດີໃໝ່ ${l.name||''} ${K(kipOf(l))}`);
+ if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Jumers House: ອໍເດີໃໝ່',{body:`${l.name||''} · ${K(kipOf(l))} (${fresh.length} ລາຍການ)`,tag:'jh-order'})}catch(e){}}}
 async function poll(){
  if(!tok)return;
  try{const r=await api('/rest/v1/orders?select=id&order=id.desc&limit=1');
@@ -181,27 +206,26 @@ const th=(u,e='✱')=>`<div class="th" style="${u?`background-image:url('${u}')`
 let wkOff=0;
 const wkStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const dm=d=>d.toLocaleDateString('lo-LA',{day:'numeric',month:'short'});
-const kipOf=o=>(+o.total||0)*(+o.rate||+S.rate||700);
+const kipOf=o=>unitK(o)?(+o.total||0):(+o.total||0)*(+o.rate||rt()),discK=o=>unitK(o)?(+o.discount||0):(+o.discount||0)*(+o.rate||rt());
 const sumB=a=>a.reduce((t,o)=>t+(+o.total||0),0),sumK=a=>a.reduce((t,o)=>t+kipOf(o),0);
 function wkRange(){const s=wkStart(new Date());s.setDate(s.getDate()+wkOff*7);const e=new Date(s);e.setDate(e.getDate()+7);return[s,e]}
 const inWeek=o=>{const[s,e]=wkRange(),d=new Date(o.created_at);return d>=s&&d<e};
 function weekBar(){const[s,e]=wkRange();return `<div class="box" style="display:flex;align-items:center;gap:10px"><button class="btn" onclick="wkMove(-1)" aria-label="ອາທິດກ່ອນ">‹</button><div class="grow" style="text-align:center"><b>${wkOff===0?'ອາທິດນີ້ (ເລີ່ມໃໝ່ທຸກ 7 ວັນ)':wkOff===-1?'ອາທິດແລ້ວ':'ຍ້ອນຫຼັງ '+(-wkOff)+' ອາທິດ'}</b><div class="mute">${dm(s)} – ${dm(new Date(+e-864e5))}</div></div><button class="btn" ${wkOff>=0?'disabled style="opacity:.3"':''} onclick="wkMove(1)" aria-label="ອາທິດຖັດໄປ">›</button></div>`}
 function wkMove(d){wkOff=Math.min(0,wkOff+d);drawDash();drawOrd()}
-const stat=(b,k,l)=>`<div class="stat"><b>฿${fmt(b)}</b><b style="font-size:16px">${fmt(k)} KIP</b><span>${l}</span></div>`;
+const stat=(k,l)=>`<div class="stat"><b style="font-size:20px;word-break:break-all">${fmt(k)}</b><span>${l} · KIP</span></div>`;
 function drawDash(){
  const[s]=wkRange(),cur0=wkStart(new Date()),inWk=O.filter(inWeek),n=inWk.length;
- const days=[...Array(7)].map((_,i)=>{const a=new Date(s);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);const L=O.filter(o=>{const d=new Date(o.created_at);return d>=a&&d<b});return{a,v:sumB(L),k:sumK(L)}});
+ const days=[...Array(7)].map((_,i)=>{const a=new Date(s);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);const L=O.filter(o=>{const d=new Date(o.created_at);return d>=a&&d<b});return{a,v:sumK(L),k:sumK(L)}});
  const mx=Math.max(1,...days.map(d=>d.v)),wk={};
  O.forEach(o=>{const k=wkStart(new Date(o.created_at)).getTime();wk[k]=wk[k]||{v:0,k:0,n:0};wk[k].v+=+o.total||0;wk[k].k+=kipOf(o);wk[k].n++});
  const hist=Object.keys(wk).sort((a,b)=>b-a),low=P.filter(p=>p.stock!=null&&p.stock<=3);
- const kipPaid=inWk.filter(o=>o.currency==='KIP'),thbPaid=inWk.filter(o=>o.currency!=='KIP');
- $('v-dash').innerHTML=weekBar()+`<div class="cards">${stat(sumB(inWk),sumK(inWk),'ຍອດຂາຍອາທິດນີ້')}<div class="stat"><b>${n}</b><span>ອໍເດີ</span></div>${stat(n?sumB(inWk)/n:0,n?sumK(inWk)/n:0,'ສະເລ່ຍຕໍ່ອໍເດີ')}${stat(sumB(O),sumK(O),'ຍອດສະສົມທັງໝົດ')}</div>
- <div class="box"><b>ລູກຄ້າໂອນເງິນອາທິດນີ້</b><div class="row"><div class="grow">ໂອນເປັນກີບ (KIP)<div class="mute">${kipPaid.length} ອໍເດີ</div></div><b>${fmt(sumK(kipPaid))} KIP</b></div><div class="row"><div class="grow">ໂອນເປັນບາດ (BAHT)<div class="mute">${thbPaid.length} ອໍເດີ</div></div><b>฿${fmt(sumB(thbPaid))}</b></div></div>
- <div class="box">${days.map(d=>`<div class="row"><span style="width:52px">${dm(d.a)}</span><div class="grow"><div style="height:14px;border-radius:7px;background:var(--sale);width:${d.v/mx*100}%;min-width:${d.v?4:0}px"></div></div><div style="text-align:right"><b>฿${fmt(d.v)}</b><div class="mute">${fmt(d.k)} KIP</div></div></div>`).join('')}</div>
- <div class="box"><b>ຍອດຂາຍຍ້ອນຫຼັງລາຍອາທິດ (ແຕະເພື່ອເບິ່ງ)</b>${hist.map(k=>{const s2=new Date(+k),e2=new Date(+k+6*864e5),off=Math.round((+k-cur0)/6048e5);return `<div class="row" style="cursor:pointer" onclick="wkOff=${off};drawDash();drawOrd();scrollTo(0,0)"><div class="grow">${dm(s2)} – ${dm(e2)}<div class="mute">${wk[k].n} ອໍເດີ</div></div><div style="text-align:right"><b>฿${fmt(wk[k].v)}</b><div class="mute">${fmt(wk[k].k)} KIP</div></div></div>`}).join('')||'<p class="mute">ຍັງບໍ່ມີຂໍ້ມູນ</p>'}</div>
+ $('v-dash').innerHTML=weekBar()+`<div class="cards">${stat(sumK(inWk),'ຍອດຂາຍອາທິດນີ້')}<div class="stat"><b>${n}</b><span>ອໍເດີ</span></div>${stat(n?sumK(inWk)/n:0,'ສະເລ່ຍຕໍ່ອໍເດີ')}${stat(sumK(O),'ຍອດສະສົມທັງໝົດ')}</div>
+  <div class="box">${days.map(d=>`<div class="row"><span style="width:52px">${dm(d.a)}</span><div class="grow"><div style="height:14px;border-radius:7px;background:var(--sale);width:${d.v/mx*100}%;min-width:${d.v?4:0}px"></div></div><div style="text-align:right"><b>${fmt(d.k)} KIP</b></div></div>`).join('')}</div>
+ <div class="box"><b>ຍອດຂາຍຍ້ອນຫຼັງລາຍອາທິດ (ແຕະເພື່ອເບິ່ງ)</b>${hist.map(k=>{const s2=new Date(+k),e2=new Date(+k+6*864e5),off=Math.round((+k-cur0)/6048e5);return `<div class="row" style="cursor:pointer" onclick="wkOff=${off};drawDash();drawOrd();scrollTo(0,0)"><div class="grow">${dm(s2)} – ${dm(e2)}<div class="mute">${wk[k].n} ອໍເດີ</div></div><div style="text-align:right"><b>${fmt(wk[k].k)} KIP</b></div></div>`}).join('')||'<p class="mute">ຍັງບໍ່ມີຂໍ້ມູນ</p>'}</div>
  <div class="box"><b>ລໍຖ້າຢືນຢັນ ${O.filter(o=>o.status==='pending').length} ອໍເດີ · ສະຕ໊ອກຕ່ຳ (≤3) ${low.length} ລາຍການ</b>${low.map(p=>`<div class="row">${th(p.images&&p.images[0])}<div class="grow">${p.name}</div><b>${p.stock}</b></div>`).join('')}</div>`}
-function drawCp(){$('cplist').innerHTML=C.map(c=>`<div class="row"><div class="grow"><b>${c.code}</b> <span class="pill ${c.active?'':'off'}">${c.active?'ໃຊ້ງານ':'ປິດ'}</span><div class="mute">${c.type==='percent'?c.value+'%':'฿'+fmt(c.value)} · ໃຊ້ແລ້ວ ${c.used_count||0}${c.max_uses?'/'+c.max_uses:''}${c.expires_at?' · ໝົດ '+c.expires_at:''}</div></div><button class="btn" onclick="togCp('${c.code}',${!c.active})">${c.active?'ປິດ':'ເປີດ'}</button><button class="btn bad" onclick="delCp('${c.code}')">ລຶບ</button></div>`).join('')||'<p class="mute">ຍັງບໍ່ມີໂຄ້ດ</p>'}
+function drawCp(){$('cplist').innerHTML=C.map(c=>`<div class="row"><div class="grow"><b>${c.code}</b> <span class="pill ${c.active?'':'off'}">${c.active?'ໃຊ້ງານ':'ປິດ'}</span><div class="mute">${c.type==='percent'?c.value+'%':K(kp(c.value))} · ໃຊ້ແລ້ວ ${c.used_count||0}${c.max_uses?'/'+c.max_uses:''}${c.expires_at?' · ໝົດ '+c.expires_at:''}</div></div><button class="btn" onclick="togCp('${c.code}',${!c.active})">${c.active?'ປິດ':'ເປີດ'}</button><button class="btn bad" onclick="delCp('${c.code}')">ລຶບ</button></div>`).join('')||'<p class="mute">ຍັງບໍ່ມີໂຄ້ດ</p>'}
 async function saveCp(){
+ if(!isK())return needK();
  const code=$('c-code').value.trim().toUpperCase().replace(/\s/g,''),v=+$('c-val').value,ty=$('c-type').value;
  if(!code||!v)return toast('ໃສ່ໂຄ້ດ ແລະ ມູນຄ່າ');if(ty==='percent'&&v>100)return toast('ເປີເຊັນຕ້ອງບໍ່ເກີນ 100');
  const r=await api('/rest/v1/coupons',{method:'POST',body:JSON.stringify({code,type:ty,value:v,expires_at:$('c-exp').value||null,max_uses:+$('c-max').value||null,active:true})});
@@ -211,14 +235,14 @@ async function togCp(c,a){await api('/rest/v1/coupons?code=eq.'+encodeURICompone
 async function delCp(c){if(!confirm('ລຶບໂຄ້ດ '+c+'?'))return;await api('/rest/v1/coupons?code=eq.'+encodeURIComponent(c),{method:'DELETE'});load()}
 function drawProd(){
  const q=$('ps').value.trim().toLowerCase();
- $('plist').innerHTML=P.filter(p=>!q||(p.name+' '+(p.barcode||'')).toLowerCase().includes(q)).map(p=>`<div class="row">${th(p.images&&p.images[0])}<div class="grow"><b>${p.name}</b><div class="mute">${p.category||''} · ສະຕ໊ອກ ${p.stock==null?'ບໍ່ຈຳກັດ':p.stock} · ${(p.images||[]).length} ຮູບ</div>${vline(p)}<div>฿${fmt(p.sale_price||p.price)} ${p.sale_price?`<span class="pill">ຫຼຸດ</span>`:''} <span class="pill ${p.visible?'':'off'}">${p.visible?'ສະແດງ':'ເຊື່ອງ'}</span></div></div><button class="btn" onclick="editProd(${p.id})">ແກ້ໄຂ</button></div>`).join('')||'<p class="mute">ຍັງບໍ່ມີສິນຄ້າ. ກົດ "+ ເພີ່ມສິນຄ້າ"</p>'}
+ $('plist').innerHTML=P.filter(p=>!q||(p.name+' '+(p.barcode||'')).toLowerCase().includes(q)).map(p=>`<div class="row">${th(p.images&&p.images[0])}<div class="grow"><b>${p.name}</b><div class="mute">${p.category||''} · ສະຕ໊ອກ ${p.stock==null?'ບໍ່ຈຳກັດ':p.stock} · ${(p.images||[]).length} ຮູບ</div>${vline(p)}<div>${K(kp(p.sale_price||p.price))} ${p.sale_price?`<span class="pill">ຫຼຸດ</span>`:''} <span class="pill ${p.visible?'':'off'}">${p.visible?'ສະແດງ':'ເຊື່ອງ'}</span></div></div><button class="btn" onclick="editProd(${p.id})">ແກ້ໄຂ</button></div>`).join('')||'<p class="mute">ຍັງບໍ່ມີສິນຄ້າ. ກົດ "+ ເພີ່ມສິນຄ້າ"</p>'}
 function drawSale(){
- $('slist').innerHTML=P.map(p=>`<div class="row">${th(p.images&&p.images[0])}<div class="grow"><b>${p.name}</b><div class="mute">ລາຄາປົກກະຕິ ฿${fmt(p.price)}</div></div><input style="width:100px" type="number" inputmode="decimal" placeholder="ລາຄາຫຼຸດ" value="${p.sale_price||''}" onchange="setSale(${p.id},this.value)"></div>`).join('')}
-async function setSale(id,v){const pp=P.find(x=>x.id===id);if(v&&pp&&+v>=+pp.price){toast('ລາຄາຫຼຸດຕ້ອງຕ່ຳກວ່າລາຄາປົກກະຕິ');return drawSale()}const r=await api('/rest/v1/products?id=eq.'+id,{method:'PATCH',body:JSON.stringify({sale_price:v?+v:null})});toast(r.ok?'ບັນທຶກແລ້ວ ✓':'ບັນທຶກບໍ່ສຳເລັດ');load()}
+ $('slist').innerHTML=P.map(p=>`<div class="row">${th(p.images&&p.images[0])}<div class="grow"><b>${p.name}</b><div class="mute">ລາຄາປົກກະຕິ ${K(kp(p.price))}</div></div><input style="width:100px" type="number" inputmode="decimal" placeholder="ລາຄາຫຼຸດ" value="${p.sale_price?Math.round(kp(p.sale_price)):''}" onchange="setSale(${p.id},this.value)"></div>`).join('')}
+async function setSale(id,v){if(!isK()){drawSale();return needK()}const pp=P.find(x=>x.id===id);if(v&&pp&&+v>=+pp.price){toast('ລາຄາຫຼຸດຕ້ອງຕ່ຳກວ່າລາຄາປົກກະຕິ');return drawSale()}const r=await api('/rest/v1/products?id=eq.'+id,{method:'PATCH',body:JSON.stringify({sale_price:v?Math.round(+v):null})});toast(r.ok?'ບັນທຶກແລ້ວ ✓':'ບັນທຶກບໍ່ສຳເລັດ');load()}
 function editProd(id){
  cur=P.find(p=>p.id===id)||null;const p=cur||{colors:[],sizes:[],images:[],color_images:{},visible:true,stock:null};
  $('mt').textContent=cur?'ແກ້ໄຂສິນຄ້າ':'ເພີ່ມສິນຄ້າ';$('delBtn').classList.toggle('hide',!cur);
- $('f-name').value=p.name||'';$('f-price').value=p.price??'';$('f-sale').value=p.sale_price??'';$('f-cost').value=p.cost??'';$('f-stock').value=p.stock??'';
+ $('f-name').value=p.name||'';$('f-price').value=p.price==null?'':Math.round(kp(p.price));$('f-sale').value=p.sale_price==null?'':Math.round(kp(p.sale_price));$('f-cost').value=p.cost==null?'':Math.round(kp(p.cost));$('f-stock').value=p.stock??'';
  $('f-cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');if(p.category&&!CATS.includes(p.category))$('f-cat').insertAdjacentHTML('beforeend',`<option>${p.category}</option>`);$('f-cat').value=p.category||CATS[0];$('f-bar').value=p.barcode||'';$('f-colors').value=(p.colors||[]).join(', ');$('f-sizes').value=(p.sizes||[]).join(', ');
  $('f-desc').value=p.description||'';$('f-new').checked=!!p.is_new;$('f-vis').checked=p.visible!==false;
  imgs=[...(p.images||[])];cimgs={};Object.entries(p.color_images||{}).forEach(([k,v])=>cimgs[k]=Array.isArray(v)?[...v]:(v?[v]:[]));drawImgs();drawColorImgs();
@@ -255,19 +279,20 @@ async function upColor(i,el){const c=cname(i),fs=[...el.files];if(!c)return;cimg
  for(let n=0;n<fs.length;n++){toast(`ກຳລັງອັບໂຫຼດ ${n+1}/${fs.length}…`);try{cimgs[c].push(await up(fs[n]));drawColorImgs()}catch(e){toast('ອັບໂຫຼດບໍ່ສຳເລັດ: '+fs[n].name)}}
  toast('ອັບໂຫຼດແລ້ວ ✓')}
 async function saveProd(){
+ if(!isK())return needK();
  const cs=list($('f-colors').value),name=$('f-name').value.trim();
  if(!name||!$('f-price').value)return toast('ໃສ່ຊື່ ແລະ ລາຄາ');
  if($('f-sale').value&&+$('f-sale').value>=+$('f-price').value)return toast('ລາຄາຫຼຸດຕ້ອງຕ່ຳກວ່າລາຄາປົກກະຕິ');
  Object.keys(cimgs).forEach(k=>{if(!cs.includes(k))delete cimgs[k]});
- const o={name,price:+$('f-price').value,sale_price:$('f-sale').value?+$('f-sale').value:null,cost:+$('f-cost').value||0,stock:vmode?vtotal():($('f-stock').value===''?null:+$('f-stock').value),category:$('f-cat').value,barcode:$('f-bar').value.trim()||null,colors:cs,sizes:list($('f-sizes').value),images:imgs,color_images:cimgs,description:$('f-desc').value.trim(),is_new:$('f-new').checked,visible:$('f-vis').checked};
+ const o={name,price:Math.round(+$('f-price').value),sale_price:$('f-sale').value?Math.round(+$('f-sale').value):null,cost:Math.round(+$('f-cost').value)||0,stock:vmode?vtotal():($('f-stock').value===''?null:+$('f-stock').value),category:$('f-cat').value,barcode:$('f-bar').value.trim()||null,colors:cs,sizes:list($('f-sizes').value),images:imgs,color_images:cimgs,description:$('f-desc').value.trim(),is_new:$('f-new').checked,visible:$('f-vis').checked};
  if(vmode)o.variants=vsBuild();else if(cur&&cur.variants)o.variants=null;
  const r=await api(cur?'/rest/v1/products?id=eq.'+cur.id:'/rest/v1/products',{method:cur?'PATCH':'POST',body:JSON.stringify(o)});
  if(!r.ok)return toast('ບັນທຶກບໍ່ສຳເລັດ'+('variants' in o?' (ກວດວ່າໄດ້ແລ່ນ SQL ເພີ່ມຄໍລຳ variants ແລ້ວ)':''));$('m-prod').classList.remove('on');toast('ບັນທຶກແລ້ວ ✓');load()}
 async function delProd(){if(!cur||!confirm('ລຶບສິນຄ້ານີ້ຖາວອນ?'))return;await api('/rest/v1/products?id=eq.'+cur.id,{method:'DELETE'});$('m-prod').classList.remove('on');toast('ລຶບແລ້ວ');load()}
 function drawOrd(){
- const f=$('of').value,wl=O.filter(inWeek),qs=($('osr').value||'').trim().toLowerCase(),base=qs?O.filter(o=>[o.code,o.phone,o.name,o.id].join(' ').toLowerCase().includes(qs)):wl;$('owk').innerHTML=weekBar()+`<div class="mute" style="margin:0 4px 8px">${wl.length} ອໍເດີ · ฿${fmt(sumB(wl))} ≈ ${fmt(sumK(wl))} KIP</div>`;
- $('olist').innerHTML=base.filter(o=>!f||o.status===f).map(o=>`<div class="box"><div style="display:flex;justify-content:space-between"><b>${o.code||'#'+o.id} · ${o.name}</b><b>฿${fmt(o.total)}</b></div>
- <div class="mute">${new Date(o.created_at).toLocaleString('lo-LA')} · ${o.carrier||''} · ຊຳລະ ${o.currency}${+o.discount?` · ໂຄ້ດ ${o.coupon_code} (−฿${fmt(o.discount)})`:''}</div>
+ const f=$('of').value,wl=O.filter(inWeek),qs=($('osr').value||'').trim().toLowerCase(),base=qs?O.filter(o=>[o.code,o.phone,o.name,o.id].join(' ').toLowerCase().includes(qs)):wl;$('owk').innerHTML=weekBar()+`<div class="mute" style="margin:0 4px 8px">${wl.length} ອໍເດີ · ${fmt(sumK(wl))} KIP</div>`;
+ $('olist').innerHTML=base.filter(o=>!f||o.status===f).map(o=>`<div class="box"><div style="display:flex;justify-content:space-between"><b>${o.code||'#'+o.id} · ${o.name}</b><b>${K(kipOf(o))}</b></div>
+ <div class="mute">${new Date(o.created_at).toLocaleString('lo-LA')} · ${o.carrier||''} · ຊຳລະ ${o.currency}${+o.discount?` · ໂຄ້ດ ${o.coupon_code} (−${K(discK(o))})`:''}</div>
  ${o.status==='done'?`<div class="mute">ສຳເລັດແລ້ວ · ລູກຄ້າຈະບໍ່ເຫັນອໍເດີນີ້ຫຼັງ ${new Date(+new Date(o.completed_at||o.created_at)+6048e5).toLocaleDateString('lo-LA')} (ແອດມິນຍັງເຫັນ)</div>`:''}
  <div style="margin:6px 0"><a href="https://api.whatsapp.com/send?phone=${(o.phone||'').replace(/\D/g,'')}" target="_blank" rel="noopener">${o.phone}</a> · ${o.address}</div>
  <div class="mute">${(o.items||[]).map(i=>`${i.name} (${i.color}/${i.size}) ×${i.qty}`).join('<br>')}</div>
@@ -282,16 +307,16 @@ async function delBill(id){if(!confirm('ລຶບບິນນີ້?'))return;aw
 async function delOrder(id){if(!confirm('ລຶບອໍເດີນີ້ຖາວອນ?\nລູກຄ້າຈະບໍ່ເຫັນອໍເດີນີ້ ແລະ ຍອດຂາຍຈະຫາຍໄປ (ສະຕ໊ອກບໍ່ຄືນອັດຕະໂນມັດ)'))return;const r=await api('/rest/v1/orders?id=eq.'+id,{method:'DELETE'});toast(r.ok?'ລຶບອໍເດີແລ້ວ':'ລຶບບໍ່ສຳເລັດ');load()}
 async function setStatus(id,v){const r=await api('/rest/v1/orders?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:v})});toast(r.ok?'ອັບເດດສະຖານະແລ້ວ ✓':'ບໍ່ສຳເລັດ');load()}
 function printOrder(id){const o=O.find(x=>x.id===id),w=open('','_blank');
- w.document.write(`<meta charset="utf-8"><body style="font-family:sans-serif;max-width:320px"><h3>JUMERS HOUSE ✱</h3><p>ອໍເດີ ${o.code||'#'+o.id}<br>${o.name} · ${o.phone}<br>${o.address}<br>ຂົນສົ່ງ: ${o.carrier||''}</p><hr>${(o.items||[]).map(i=>`<p>${i.name} (${i.color}/${i.size}) ×${i.qty}</p>`).join('')}<hr>${+o.discount?`<p>ສ່ວນຫຼຸດ ${o.coupon_code}: −฿${fmt(o.discount)}</p>`:''}<b>ລວມ ฿${fmt(o.total)}</b>`);w.document.close();w.print()}
+ w.document.write(`<meta charset="utf-8"><body style="font-family:sans-serif;max-width:320px"><h3>JUMERS HOUSE ✱</h3><p>ອໍເດີ ${o.code||'#'+o.id}<br>${o.name} · ${o.phone}<br>${o.address}<br>ຂົນສົ່ງ: ${o.carrier||''}</p><hr>${(o.items||[]).map(i=>`<p>${i.name} (${i.color}/${i.size}) ×${i.qty}</p>`).join('')}<hr>${+o.discount?`<p>ສ່ວນຫຼຸດ ${o.coupon_code}: −${K(discK(o))}</p>`:''}<b>ລວມ ${K(kipOf(o))}</b>`);w.document.close();w.print()}
 function drawSet(){
- $('s-kacc').value=S.kip_account||'';$('s-tacc').value=S.thb_account||'';$('s-rate').value=S.rate||700;
+ $('s-kacc').value=S.kip_account||'';$('s-rate').value=S.rate||700;
  $('s-car').value=(S.carriers||['ຮຸ່ງອາລຸນ','ອານຸສິດ','ມີໄຊ']).join(', ');$('s-cats').value=(S.cats||CATS).join(', ');drawQR()}
-function drawQR(){['kip_qr','thb_qr'].forEach(k=>$('s-'+k).innerHTML=S[k]?`<img src="${S[k]}" alt="QR" style="max-width:180px;border-radius:12px;display:block;margin:6px 0">`:'<p class="mute">ຍັງບໍ່ມີ QR</p>')}
+function drawQR(){['kip_qr'].forEach(k=>$('s-'+k).innerHTML=S[k]?`<img src="${S[k]}" alt="QR" style="max-width:180px;border-radius:12px;display:block;margin:6px 0">`:'<p class="mute">ຍັງບໍ່ມີ QR</p>')}
 async function upQR(k,el){if(!el.files[0])return;toast('ກຳລັງອັບໂຫຼດ…');try{S[k]=await up(el.files[0]);drawQR();toast('ອັບໂຫຼດແລ້ວ — ກົດ "ບັນທຶກ" ເພື່ອໃຊ້ງານ')}catch(e){toast('ອັບໂຫຼດບໍ່ສຳເລັດ')}}
 async function saveSet(){
- S={...S,kip_account:$('s-kacc').value.trim(),thb_account:$('s-tacc').value.trim(),rate:+$('s-rate').value||700,carriers:list($('s-car').value),cats:list($('s-cats').value)};if(S.cats.length){CATS.length=0;CATS.push(...S.cats)}
- const r=await api('/rest/v1/settings',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({key:'shop',value:S})});
- toast(r.ok?'ບັນທຶກແລ້ວ ✓ ໜ້າຮ້ານຈະໃຊ້ຄ່າໃໝ່ທັນທີ':'ບັນທຶກບໍ່ສຳເລັດ (ກວດວ່າໄດ້ສ້າງຕາຕະລາງ settings ແລ້ວ)')}
+ S={...S,kip_account:$('s-kacc').value.trim(),rate:+$('s-rate').value||700,carriers:list($('s-car').value),cats:list($('s-cats').value)};if(S.cats.length){CATS.length=0;CATS.push(...S.cats)}
+ const ok=await pushSettings();
+ toast(ok?'ບັນທຶກແລ້ວ ✓ ໜ້າຮ້ານຈະໃຊ້ຄ່າໃໝ່ທັນທີ':'ບັນທຶກບໍ່ສຳເລັດ (ກວດວ່າໄດ້ສ້າງຕາຕະລາງ settings ແລ້ວ)')}
 if(tok&&CFG.SB_URL)start();
 </script>
 </body>
